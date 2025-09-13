@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AdaptiveStudy - Frontend Prototype</title>
+  <!-- Chart.js CDN for analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <h1>AdaptiveStudy</h1>
+      <div class="top-actions">
+        <button id="themeToggle" class="btn">Toggle Theme</button>
+        <select id="profileSelect" aria-label="Select profile"></select>
+        <button id="newProfileBtn" class="btn">New Profile</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <nav class="sidebar">
+        <ul>
+          <li data-view="dashboard" class="active">Dashboard</li>
+          <li data-view="upload">Document Processing</li>
+          <li data-view="assess">Assessments</li>
+          <li data-view="flashcards">Flashcards</li>
+          <li data-view="planner">Planner</li>
+          <li data-view="notes">Notes</li>
+          <li data-view="analytics">Analytics</li>
+          <li data-view="recommendations">Recommendations</li>
+        </ul>
+      </nav>
+
+      <section class="content" id="content">
+        <!-- Dynamic content injected here -->
+      </section>
+
+      <aside class="rightbar">
+        <section class="card small">
+          <h3>Quick Stats</h3>
+          <div id="quickStats">
+            <p>Sessions: <span id="statSessions">0</span></p>
+            <p>Mastery Score: <span id="statMastery">0%</span></p>
+            <p>Cards Due: <span id="statDue">0</span></p>
+          </div>
+        </section>
+
+        <section class="card small">
+          <h3>Pomodoro</h3>
+          <div id="pomodoro">
+            <div id="timer">25:00</div>
+            <div class="timer-controls">
+              <button id="startPom">Start</button>
+              <button id="resetPom">Reset</button>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <small>AdaptiveStudy prototype — Frontend only. Data stored locally in your browser.</small>
+    </footer>
+  </div>
+
+  <!-- Templates for views (kept minimal) -->
+  <template id="dashboardTpl">
+    <section class="card">
+      <h2>Welcome, <span id="userNameTpl"></span></h2>
+      <p>Overview of your study progress and quick actions.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Start a Session</h3>
+          <button id="startSessionBtn" class="btn large">Start Adaptive Session</button>
+        </div>
+        <div class="card">
+          <h3>Recent Uploads</h3>
+          <ul id="recentUploads"></ul>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="uploadTpl">
+    <section class="card">
+      <h2>Document Processing</h2>
+      <p>Upload a document (PDF, TXT, MD) and get parsed summaries, auto-generated questions, and extracted highlights.</p>
+
+      <div class="upload-area" id="uploadArea">
+        <input id="fileInput" type="file" accept=".pdf,.txt,.md,.docx" />
+        <p>Drop files here or click to select.</p>
+      </div>
+
+      <div id="uploadedPreview" class="card hidden">
+        <h3>Preview</h3>
+        <div id="previewContent" class="preview"></div>
+        <button id="generateQs" class="btn">Generate Questions</button>
+      </div>
+
+      <div id="extractedQs" class="card hidden">
+        <h3>Generated Questions</h3>
+        <ol id="questionsList"></ol>
+      </div>
+    </section>
+  </template>
+
+  <template id="assessTpl">
+    <section class="card">
+      <h2>Assessments</h2>
+      <p>Create quizzes automatically or manually. Use them to measure mastery.</p>
+      <div class="card">
+        <h3>Auto Quiz</h3>
+        <label>Number of questions: <input id="numQs" type="number" min="1" max="20" value="5"/></label>
+        <button id="createAutoQuiz" class="btn">Create Auto Quiz</button>
+      </div>
+      <div id="quizArea" class="card hidden">
+        <h3>Quiz</h3>
+        <form id="quizForm"></form>
+        <button id="submitQuiz" class="btn">Submit</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="flashTpl">
+    <section class="card">
+      <h2>Flashcards (Spaced Repetition)</h2>
+      <div class="card">
+        <h3>Create Card</h3>
+        <input id="cardFront" placeholder="Front (question)" />
+        <input id="cardBack" placeholder="Back (answer)" />
+        <button id="addCardBtn" class="btn">Add Card</button>
+      </div>
+
+      <div id="cardStudy" class="card hidden">
+        <h3>Study</h3>
+        <div id="currentCard"></div>
+        <div class="study-controls">
+          <button id="showAnswer" class="btn">Show Answer</button>
+          <button id="markEasy" class="btn">Easy</button>
+          <button id="markHard" class="btn">Hard</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Your Deck</h3>
+        <ul id="deckList"></ul>
+      </div>
+    </section>
+  </template>
+
+  <template id="plannerTpl">
+    <section class="card">
+      <h2>Planner</h2>
+      <p>Schedule study sessions and set goals.</p>
+      <label>Pick a date: <input id="planDate" type="date"/></label>
+      <label>Session length (mins): <input id="planLength" type="number" min="10" max="240" value="60"/></label>
+      <button id="addPlan" class="btn">Add to Planner</button>
+      <ul id="planList"></ul>
+    </section>
+  </template>
+
+  <template id="notesTpl">
+    <section class="card">
+      <h2>Notes</h2>
+      <textarea id="noteContent" rows="6" placeholder="Take study notes here..."></textarea>
+      <button id="saveNote">Save Note</button>
+      <ul id="notesList"></ul>
+    </section>
+  </template>
+
+  <template id="analyticsTpl">
+    <section class="card">
+      <h2>Analytics</h2>
+      <canvas id="masteryChart" height="200"></canvas>
+      <canvas id="activityChart" height="200" style="margin-top:20px"></canvas>
+      <button id="exportCSV" class="btn">Export Progress CSV</button>
+    </section>
+  </template>
+
+  <template id="recoTpl">
+    <section class="card">
+      <h2>AI-driven Recommendations</h2>
+      <div id="recoList"></div>
+      <button id="refreshReco" class="btn">Refresh Recommendations</button>
+    </section>
+  </template>
+
+  <script src="javascript.js"></script>
+</body>
+</html>
+
+
+
